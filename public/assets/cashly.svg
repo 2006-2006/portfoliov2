@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" fill="none">
+  <rect width="360" height="300" fill="#070812"/>
+  <circle cx="295" cy="42" r="130" fill="#22d3ee" fill-opacity="0.22"/>
+  <circle cx="65" cy="258" r="125" fill="#a855f7" fill-opacity="0.24"/>
+  <g opacity="0.16" stroke="#22d3ee" stroke-width="0.6">
+    <path d="M0 60H360M0 120H360M0 180H360M0 240H360M60 0V300M120 0V300M180 0V300M240 0V300M300 0V300"/>
+  </g>
+  <rect x="22" y="22" width="316" height="256" rx="18" fill="#0d1020" fill-opacity="0.9" stroke="url(#border)" stroke-width="1.5"/>
+  <rect x="40" y="42" width="112" height="24" rx="8" fill="#22d3ee" fill-opacity="0.16" stroke="#22d3ee" stroke-opacity="0.45"/>
+  <circle cx="54" cy="54" r="3.5" fill="#10b981"/>
+  <text x="64" y="58" fill="#e0f2fe" font-family="Inter,system-ui,sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.06em">CASHLY AI</text>
+  <text x="262" y="58" fill="#34d399" font-family="Inter,system-ui,sans-serif" font-size="10.5" font-weight="600">● LIVE</text>
+  <path d="M42 204 C82 192, 110 144, 152 152 C194 160, 214 98, 254 106 C282 112, 298 78, 318 68" stroke="url(#line)" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M42 204 C82 192, 110 144, 152 152 C194 160, 214 98, 254 106 C282 112, 298 78, 318 68 L318 228 L42 228 Z" fill="url(#area)" opacity="0.45"/>
+  <circle cx="152" cy="152" r="4.5" fill="#a855f7" stroke="#0d1020" stroke-width="2"/>
+  <circle cx="254" cy="106" r="5" fill="#22d3ee" stroke="#0d1020" stroke-width="2"/>
+  <circle cx="318" cy="68" r="5.5" fill="#34d399" stroke="#ffffff" stroke-width="1.5"/>
+  <rect x="40" y="238" width="92" height="10" rx="5" fill="#ffffff" fill-opacity="0.16"/>
+  <rect x="142" y="238" width="70" height="10" rx="5" fill="#a855f7" fill-opacity="0.55"/>
+  <rect x="256" y="238" width="62" height="10" rx="5" fill="#22d3ee" fill-opacity="0.65"/>
+  <defs>
+    <linearGradient id="line" x1="42" y1="204" x2="318" y2="68" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a855f7"/>
+      <stop offset="0.55" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="area" x1="180" y1="68" x2="180" y2="228" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#22d3ee" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#0d1020" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="border" x1="22" y1="22" x2="338" y2="278" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#22d3ee" stop-opacity="0.55"/>
+      <stop offset="0.5" stop-color="#a855f7" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#f43f8e" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+</svg>
