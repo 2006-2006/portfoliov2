@@ -524,7 +524,7 @@ export function ContactForm({
                 type="text"
                 maxLength={180}
                 disabled={status === "sending"}
-                placeholder="AI / Data Engineering Opportunity or Collaboration"
+                placeholder="AI / Data Engineering Inquiry"
                 value={form.subject}
                 onChange={(e) => updateField("subject", e.target.value)}
                 aria-invalid={!!errors.subject}
