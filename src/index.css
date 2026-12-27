@@ -19,9 +19,15 @@
 }
 
 html, body {
-  background: #05060f;
+  background: #04050c;
   color: #f3f4fa;
   margin: 0;
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(34, 211, 238, 0.35) #060814;
+}
+::selection {
+  background: rgba(34, 211, 238, 0.28);
+  color: #ffffff;
 }
