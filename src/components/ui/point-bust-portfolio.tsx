@@ -181,9 +181,9 @@ function poses(size: string): { hero: HeadPose; left: HeadPose; right: HeadPose 
   }
   if (size === "m") {
     return {
-      hero: { x: 0, y: -0.3, z: 5.8, yaw: 0, far: 1 },
-      left: { x: -0.56, y: -0.06, z: 3.35, yaw: 0.22, far: 0.45 },
-      right: { x: 0.56, y: -0.06, z: 3.35, yaw: -0.22, far: 0.45 },
+      hero: { x: 0, y: -0.24, z: 6.2, yaw: 0, far: 1 },
+      left: { x: -0.64, y: -0.06, z: 3.9, yaw: 0.22, far: 0.45 },
+      right: { x: 0.64, y: -0.06, z: 3.9, yaw: -0.22, far: 0.45 },
     }
   }
   return {
@@ -845,8 +845,12 @@ export default function PointBustPortfolio({
       const r = stage.getBoundingClientRect()
       W = Math.max(1, r.width)
       H = Math.max(1, r.height)
-      sz = W < 700 || (H < 560 && W < 960) ? "s" : W < 1100 ? "m" : "l"
-      k = Math.max(0.58, Math.min(1.15, Math.min(W / 1440, H / 900)))
+      const landscapePhone = H < 560 && W >= 600
+      sz = W < 700 && !landscapePhone ? "s" : W < 1100 || landscapePhone ? "m" : "l"
+      k =
+        sz === "m"
+          ? Math.max(0.76, Math.min(0.95, Math.min(W / 1180, H / 860)))
+          : Math.max(0.64, Math.min(1.15, Math.min(W / 1440, H / 900)))
       root.style.setProperty("--pb-k", k.toFixed(3))
       root.dataset.size = sz
       if (H < 560) root.dataset.short = ""
@@ -945,7 +949,7 @@ export default function PointBustPortfolio({
       hg.setTransform(dpr, 0, 0, dpr, 0, 0)
       const margin = W * (narrow ? 0.05 : 0.03)
       const maxCols = Math.max(...lines.map((l) => l.cols))
-      let cw = narrow ? Math.max(1, Math.min((W - 2 * margin) / maxCols, W / 56)) : Math.max(1, (W - 2 * margin) / maxCols)
+      let cw = narrow ? Math.max(1, Math.min((W - 2 * margin) / maxCols, W / 56, H / 106)) : Math.max(1, (W - 2 * margin) / maxCols)
       let lefts: number[] = []
       if (split) {
         const half = rest.r * 0.98
@@ -954,9 +958,9 @@ export default function PointBustPortfolio({
       }
       const ch = cw
       const gap = Math.max(0.6, cw * 0.18)
-      const lineGap = ch * (narrow ? 1.85 : 3)
+      const lineGap = ch * (narrow ? 1.75 : 3)
       const totalH = split ? lines[0].rows * ch : lines.reduce((s, l) => s + l.rows * ch, 0) + lineGap * (lines.length - 1)
-      let top = split ? rest.y - totalH / 2 : narrow ? Math.max(70, H * 0.088) : H * 0.4 - totalH / 2
+      let top = split ? (H < 560 ? Math.max(60, H * 0.15) : rest.y - totalH / 2) : narrow ? Math.max(62, H * 0.085) : H * 0.4 - totalH / 2
 
       const th = themeRef.current
       const gx0 = Number.isFinite(margin) ? margin : 0
@@ -1004,9 +1008,9 @@ export default function PointBustPortfolio({
       if (sz === "s") {
         fw = W - 28
         fh = Math.min(H * 0.34, 248)
-        fy = Math.max(176, H * 0.31)
+        fy = Math.max(166, H * 0.31)
       } else {
-        fw = Math.min(W * (sz === "m" ? 0.6 : 0.56), 1060)
+        fw = Math.min(W * (sz === "m" ? 0.54 : 0.56), 1060)
         fh = H * 0.58
         fy = H * 0.235
       }
@@ -1078,10 +1082,10 @@ export default function PointBustPortfolio({
           c.style.opacity = Math.min(1, v * 1.6).toFixed(3)
           const dxN = Number(c.dataset.dx || 0)
           const dyN = Number(c.dataset.dy || 0)
-          const dx = dxN * o * (sz === "s" ? 14 : 220 * k)
-          const dy = dyN * o * (sz === "s" ? 72 : 160 * k)
+          const dx = dxN * o * (sz === "s" ? 4 : sz === "m" ? 72 * k : 220 * k)
+          const dy = dyN * o * (sz === "s" ? 56 : 160 * k)
           c.style.translate = dx.toFixed(1) + "px " + dy.toFixed(1) + "px"
-          c.style.scale = (1 + (sz === "s" ? 0.28 : 0.9) * o * o).toFixed(3)
+          c.style.scale = (1 + (sz === "s" ? 0.06 : sz === "m" ? 0.35 : 0.9) * o * o).toFixed(3)
           c.style.transform =
             o > 0.002 && !reduce
               ? "perspective(960px) rotateX(" + (-dyN * o * 14).toFixed(1) + "deg) rotateY(" + (dxN * o * 16).toFixed(1) + "deg)"
@@ -2805,7 +2809,27 @@ const CSS =
   ".pb-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:calc(8px * var(--pb-k));margin-top:calc(14px * var(--pb-k))}" +
   ".pb-mini-link,.pb-mini-cta{display:inline-flex;align-items:center;gap:calc(6px * var(--pb-k));height:calc(33px * var(--pb-k));padding:0 calc(11.5px * var(--pb-k));border-radius:calc(9px * var(--pb-k));background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:calc(12px * var(--pb-k));color:#e6e8f4;white-space:nowrap;transition:all .25s}" +
   ".pb-mini-accent{border-color:color-mix(in srgb,var(--pb-c1) 45%,transparent);background:color-mix(in srgb,var(--pb-c1) 14%,transparent);color:var(--pb-c1)}" +
-  ".pb-root[data-size=l] .pb-hero-metrics,.pb-root[data-size=m] .pb-hero-metrics,.pb-root[data-size=l] .pb-hero-actions,.pb-root[data-size=m] .pb-hero-actions{flex-wrap:nowrap}" +
+  ".pb-root[data-size=l] .pb-hero-metrics,.pb-root[data-size=l] .pb-hero-actions{flex-wrap:nowrap}" +
+  ".pb-root[data-size=m] .pb-pill{height:46px;padding:0 7px;gap:8px;font-size:13px}" +
+  ".pb-root[data-size=m] .pb-brand-btn{height:36px;padding:0 10px 0 6px;gap:8px}" +
+  ".pb-root[data-size=m] .pb-brand-mark{width:26px;height:26px;font-size:11px}" +
+  ".pb-root[data-size=m] .pb-cta{height:36px;padding:0 14px;font-size:13px}" +
+  ".pb-root[data-size=m] .pb-link{height:32px;padding:0 9px;font-size:12.5px}" +
+  ".pb-root[data-size=m] .pb-hero{left:28px;bottom:28px;max-width:min(54%,460px);padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,rgba(6,8,18,.78),rgba(6,8,18,.94));border:1px solid rgba(255,255,255,.1)}" +
+  ".pb-root[data-size=m] .pb-tag{font-size:19.5px}" +
+  ".pb-root[data-size=m] .pb-chip,.pb-root[data-size=m] .pb-meta{height:auto;min-height:28px;font-size:12px}" +
+  ".pb-root[data-size=m] .pb-hm-pill{font-size:11.5px;padding:5px 10px}" +
+  ".pb-root[data-size=m] .pb-mini-link{height:34px;padding:0 12px;font-size:12.5px}" +
+  ".pb-root[data-size=m] .pb-right{left:44%;right:28px}" +
+  ".pb-root[data-size=m] .pb-left{left:28px;right:44%}" +
+  ".pb-root[data-size=m] .pb-h2{font-size:24px}" +
+  ".pb-root[data-size=m] .pb-p{font-size:14px;line-height:1.58}" +
+  ".pb-root[data-size=m] .pb-focus-item{padding:12px 14px}" +
+  ".pb-root[data-size=m] .pb-focus-item h4{font-size:13.5px}" +
+  ".pb-root[data-size=m] .pb-focus-item p{font-size:12.5px}" +
+  ".pb-root[data-size=m] .pb-seg button{height:auto;min-height:32px;padding:5px 10px;font-size:12px}" +
+  ".pb-root[data-size=m] .pb-keys>*{height:auto;min-height:34px;padding:5px 10px;font-size:12px}" +
+  ".pb-root[data-size=m] .pb-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}" +
   ".pb-root[data-size=s] .pb-hero{left:12px;right:12px;width:auto;max-width:none;bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:13px 14px 12px;border-radius:16px;background:linear-gradient(180deg,rgba(6,8,18,.68),rgba(6,8,18,.9));border:1px solid rgba(255,255,255,.09)}" +
   ".pb-root[data-size=s] .pb-nav{top:calc(10px + env(safe-area-inset-top,0px))}" +
   ".pb-root[data-size=s] .pb-pill{height:50px;padding:0 7px;gap:8px;border-radius:16px;font-size:13.5px}" +
@@ -2949,8 +2973,14 @@ const CSS =
   ".pb-badge-accent{background:color-mix(in srgb,var(--pb-c1) 16%,transparent);border:1px solid color-mix(in srgb,var(--pb-c1) 42%,transparent);color:var(--pb-c1);font-weight:600}" +
   ".pb-root[data-size=s] .pb-pane{top:39%;left:0;right:0;background:linear-gradient(180deg,rgba(6,8,18,0) 0%,rgba(6,8,18,.92) 34px,rgba(6,8,18,.98) 100%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 22px),transparent 100%)}" +
   ".pb-root[data-short] .pb-pane{bottom:56px}" +
-  ".pb-root[data-size=m] .pb-add{left:calc(-110px * var(--pb-k));top:calc(378px * var(--pb-k))}" +
-  ".pb-root[data-size=m] .pb-tools{right:calc(-64px * var(--pb-k));top:calc(-52px * var(--pb-k))}" +
+  ".pb-root[data-size=m] .pb-ftitle h2{font-size:19.5px;padding:0 42px}" +
+  ".pb-root[data-size=m] .pb-c1{left:calc(-136px * var(--pb-k));top:calc(16px * var(--pb-k));width:calc(152px * var(--pb-k));height:calc(138px * var(--pb-k))}" +
+  ".pb-root[data-size=m] .pb-c2{left:calc(-82px * var(--pb-k));top:calc(238px * var(--pb-k))}" +
+  ".pb-root[data-size=m] .pb-add{left:calc(-128px * var(--pb-k));top:calc(184px * var(--pb-k))}" +
+  ".pb-root[data-size=m] .pb-tools{right:calc(-64px * var(--pb-k));top:calc(-48px * var(--pb-k))}" +
+  ".pb-root[data-size=m] .pb-focus{right:calc(-152px * var(--pb-k));top:calc(112px * var(--pb-k));width:calc(206px * var(--pb-k));height:calc(146px * var(--pb-k))}" +
+  ".pb-root[data-size=m] .pb-compose{left:calc(50% - 210px * var(--pb-k));width:calc(420px * var(--pb-k))}" +
+  ".pb-root[data-size=m] .pb-toast{right:calc(-104px * var(--pb-k));bottom:calc(28px * var(--pb-k));max-width:245px;height:auto;min-height:40px;padding:6px 12px 6px 10px;white-space:normal;line-height:1.25}" +
   ".pb-root[data-size=s] .pb-h2{font-size:22px;line-height:1.22}" +
   /* full-width spacious sections */
   ".pb-section{contain:layout style;position:relative;padding:96px 40px;border-top:1px solid rgba(255,255,255,.09);background:radial-gradient(70% 80% at 85% 15%,var(--pb-glow2),transparent 55%),var(--pb-ink)}" +
@@ -3090,8 +3120,10 @@ const CSS =
   "@media (max-width:960px){.pb-wide,.pb-status{display:none}.pb-fmain{grid-template-columns:1fr;gap:32px}.pb-pill{gap:8px;padding:0 6px}}" +
   "@media (max-width:640px){.pb-sec-head{margin-bottom:28px;gap:16px}.pb-filter-bar{width:100%}.pb-filter-btn{flex:1 1 auto;justify-content:center;padding:8px 10px;font-size:12px}.pb-factions a,.pb-factions button{flex:1 1 auto;justify-content:center}.pb-btn-inspect{margin-left:0}.pb-hero-metrics{gap:6px}.pb-hero-actions{gap:6px}}" +
   "@media (max-width:420px){.pb-chip,.pb-meta,.pb-arch-status-tag{white-space:normal}.pb-chip{height:auto;min-height:28px;padding:4px 10px}.pb-copy-toast{text-align:center}}" +
+  "@media (max-width:375px){.pb-root[data-size=s] .pb-pill{height:46px;padding:0 6px;gap:6px}.pb-root[data-size=s] .pb-cta{height:36px;padding:0 11px;font-size:12px}.pb-root[data-size=s] .pb-hero{padding:10px 12px}.pb-root[data-size=s] .pb-tag{font-size:15.5px}.pb-root[data-size=s] .pb-hm-pill{font-size:10.5px;padding:4px 8px}.pb-root[data-size=s] .pb-mini-link{min-height:34px;padding:5px 10px;font-size:11.5px}.pb-root[data-size=s] .pb-c1{width:92px;height:90px;top:-100px}.pb-root[data-size=s] .pb-photo figcaption{font-size:9px;padding:0 4px;white-space:nowrap}.pb-root[data-size=s] .pb-photo figcaption span:last-child{font-size:8.5px}.pb-root[data-size=s] .pb-focus{width:calc(100% - 100px);height:90px;top:-100px;padding:8px}.pb-root[data-size=s] .pb-c2{width:92px;height:88px;bottom:-116px}.pb-root[data-size=s] .pb-add{left:100px;bottom:-66px;height:34px;font-size:11.5px}.pb-root[data-size=s] .pb-toast{left:100px;bottom:-118px;min-height:38px;font-size:10.5px}.pb-root[data-size=s] .pb-sec-title{font-size:26px}.pb-root[data-size=s] .pb-h2{font-size:19.5px}}" +
   "@media (max-width:380px){.pb-root[data-size=s] .pb-stats-grid{grid-template-columns:1fr}.pb-root[data-size=s] .pb-modal-arch{grid-template-columns:1fr}}" +
-  "@media (max-height:540px) and (orientation:landscape){.pb-scroll-cue,.pb-c1,.pb-c2,.pb-add,.pb-focus,.pb-toast{display:none}.pb-hero{bottom:12px}.pb-tag{font-size:16px}.pb-pane{top:64px}.pb-h2{font-size:20px}}" +
+  "@media (max-height:690px) and (max-width:699px){.pb-root[data-size=s] .pb-hero{padding:10px 12px}.pb-root[data-size=s] .pb-badges{margin-bottom:6px}.pb-root[data-size=s] .pb-tag{font-size:16px}.pb-root[data-size=s] .pb-hero-metrics{margin-top:7px}.pb-root[data-size=s] .pb-hero-actions{margin-top:7px}.pb-root[data-size=s] .pb-scroll-cue{display:none}.pb-root[data-size=s] .pb-pane{top:35%}}" +
+  "@media (max-height:540px) and (orientation:landscape){.pb-scroll-cue,.pb-c1,.pb-c2,.pb-add,.pb-focus,.pb-toast{display:none}.pb-root[data-size=m] .pb-hero{left:16px;bottom:10px;max-width:min(48%,385px);padding:8px 11px}.pb-root[data-size=m] .pb-tag{font-size:14.5px;line-height:1.22}.pb-root[data-size=m] .pb-badges{margin-bottom:4px;gap:6px}.pb-root[data-size=m] .pb-chip{min-height:24px;padding:2px 8px;font-size:11px}.pb-root[data-size=m] .pb-meta{min-height:24px;font-size:11px}.pb-root[data-size=m] .pb-hero-metrics{margin-top:5px;gap:5px}.pb-root[data-size=m] .pb-hm-pill{font-size:10.5px;padding:3px 7px}.pb-root[data-size=m] .pb-hero-actions{margin-top:5px;gap:5px}.pb-root[data-size=m] .pb-mini-link{height:28px;padding:0 9px;font-size:11px}.pb-pane{top:58px}.pb-h2{font-size:18.5px}}" +
   "@media (hover:none),(pointer:coarse){.pb-preview-hint{opacity:.9;transform:none}.pb-input-wrap input,.pb-input-wrap textarea,.pb-cmd-input-row input{font-size:16px}}" +
   "@keyframes pb-blink{0%,100%{opacity:1}50%{opacity:.35}}" +
   "@keyframes pb-grow{from{transform:scaleY(.04)}to{transform:scaleY(1)}}" +
