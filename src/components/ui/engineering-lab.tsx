@@ -45,6 +45,8 @@ const RADAR_AXES = [
 
 function CapabilityRadar() {
   const [hoveredAxis, setHoveredAxis] = React.useState<number | null>(null)
+  const [selectedAxis, setSelectedAxis] = React.useState<number | null>(null)
+  const activeAxis = hoveredAxis ?? selectedAxis
   const cx = 110
   const cy = 105
   const rMax = 72
@@ -65,7 +67,7 @@ function CapabilityRadar() {
     <div className="pb-radar-box">
       <div className="pb-radar-head">
         <span>6-Domain Capability Radar</span>
-        <em>{hoveredAxis !== null ? `${RADAR_AXES[hoveredAxis].label} · ${RADAR_AXES[hoveredAxis].focus}` : "Core Domains"}</em>
+        <em>{activeAxis !== null ? `${RADAR_AXES[activeAxis].label} · ${RADAR_AXES[activeAxis].focus}` : "Tap or hover axis"}</em>
       </div>
       <svg viewBox="0 0 220 210" className="pb-radar-svg" aria-label="6-domain capability radar chart">
         <defs>
@@ -104,9 +106,11 @@ function CapabilityRadar() {
                 x={lbl.x}
                 y={lbl.y + 3}
                 textAnchor="middle"
-                fill={hoveredAxis === i ? "#22d3ee" : "#a5a9c0"}
+                fill={activeAxis === i ? "#22d3ee" : "#a5a9c0"}
                 fontSize="8.5"
-                fontWeight={hoveredAxis === i ? "700" : "500"}
+                fontWeight={activeAxis === i ? "700" : "500"}
+                style={{ cursor: "pointer" }}
+                onClick={() => setSelectedAxis((prev) => (prev === i ? null : i))}
               >
                 {a.label}
               </text>
@@ -130,8 +134,8 @@ function CapabilityRadar() {
             key={RADAR_AXES[i].label}
             cx={p.x}
             cy={p.y}
-            r={hoveredAxis === i ? 5 : 3.4}
-            fill={hoveredAxis === i ? "#f43f8e" : "#22d3ee"}
+            r={activeAxis === i ? 5 : 3.4}
+            fill={activeAxis === i ? "#f43f8e" : "#22d3ee"}
             stroke="#05060f"
             strokeWidth="1.2"
             animate={{ opacity: [0.78, 1, 0.78] }}
@@ -139,6 +143,7 @@ function CapabilityRadar() {
             style={{ cursor: "pointer" }}
             onMouseEnter={() => setHoveredAxis(i)}
             onMouseLeave={() => setHoveredAxis(null)}
+            onClick={() => setSelectedAxis((prev) => (prev === i ? null : i))}
           />
         ))}
       </svg>
@@ -147,9 +152,11 @@ function CapabilityRadar() {
           <button
             key={a.label}
             type="button"
-            className={"pb-radar-pill" + (hoveredAxis === i ? " pb-rp-on" : "")}
+            className={"pb-radar-pill" + (activeAxis === i ? " pb-rp-on" : "")}
+            aria-pressed={selectedAxis === i}
             onMouseEnter={() => setHoveredAxis(i)}
             onMouseLeave={() => setHoveredAxis(null)}
+            onClick={() => setSelectedAxis((prev) => (prev === i ? null : i))}
           >
             <span>{a.label}</span>
             <em>{a.focus}</em>
@@ -311,12 +318,20 @@ export function EngineeringLab() {
             </div>
 
             <div className="pb-lab-col pb-lab-cards-4">
-              {[
-                { ico: <Workflow size={16} />, v: "80%", l: "ETL Pipelines Automated" },
-                { ico: <Zap size={16} />, v: "45%", l: "SQL Runtime Reduced" },
-                { ico: <Database size={16} />, v: "8+", l: "Analytics Workloads" },
-                { ico: <Activity size={16} />, v: "5", l: "Superset Dashboards" },
-              ].map((kpi, idx) => (
+              {(optimized
+                ? [
+                    { ico: <Workflow size={16} />, v: "80%", l: "ETL Pipelines Automated" },
+                    { ico: <Zap size={16} />, v: "45%", l: "SQL Runtime Reduced" },
+                    { ico: <Database size={16} />, v: "2 hrs/wk", l: "Manual Data Effort" },
+                    { ico: <Activity size={16} />, v: "5", l: "Superset Dashboards" },
+                  ]
+                : [
+                    { ico: <Workflow size={16} />, v: "20%", l: "Automated Coverage" },
+                    { ico: <Zap size={16} />, v: "100%", l: "Baseline SQL Runtime" },
+                    { ico: <Database size={16} />, v: "12 hrs/wk", l: "Manual Data Effort" },
+                    { ico: <Activity size={16} />, v: "0", l: "Live BI Dashboards" },
+                  ]
+              ).map((kpi, idx) => (
                 <motion.div
                   key={`${kpi.l}-${optimized ? "opt" : "raw"}`}
                   className="pb-lab-kpi"

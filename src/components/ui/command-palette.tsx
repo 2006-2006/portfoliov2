@@ -1,6 +1,7 @@
 import * as React from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
+  ArrowLeft,
   ArrowRight,
   Award,
   Briefcase,
@@ -55,8 +56,8 @@ export function CommandPalette({
     const nav: PaletteAction[] = [
       { id: "nav-hero", group: "Navigate", title: "Hero & 3D Bust", subtitle: "Top of portfolio", icon: <Sparkles size={15} />, run: () => onJumpStage(0) },
       { id: "nav-work", group: "Navigate", title: "Work Showcase", subtitle: "Framed engineering & ETL impact", icon: <Layers size={15} />, run: () => onJumpStage(1.95) },
-      { id: "nav-about", group: "Navigate", title: "About Me & Microsoft Certs", subtitle: "Background, focus areas & 4x MS certs", icon: <GraduationCap size={15} />, run: () => onJumpStage(4.3) },
-      { id: "nav-arsenal", group: "Navigate", title: "Technical Arsenal", subtitle: "44+ tools across 7 engineering domains", icon: <Code2 size={15} />, run: () => onJumpStage(7.7) },
+      { id: "nav-about", group: "Navigate", title: "About Me & Microsoft Certs", subtitle: "Background, focus areas & 4x MS certs", icon: <GraduationCap size={15} />, run: () => onJumpStage(3.88) },
+      { id: "nav-arsenal", group: "Navigate", title: "Technical Arsenal", subtitle: "44+ tools across 7 engineering domains", icon: <Code2 size={15} />, run: () => onJumpStage(7.05) },
       { id: "nav-projects", group: "Navigate", title: "Featured Projects", subtitle: "All 6 AI, ML & data builds", icon: <Rocket size={15} />, run: () => onJumpId("projects") },
       { id: "nav-eco", group: "Navigate", title: "Skill & Stack Ecosystem", subtitle: "Interactive 44+ tool knowledge graph", icon: <Code2 size={15} />, run: () => onJumpId("ecosystem") },
       { id: "nav-exp", group: "Navigate", title: "Telemetry Lab & Experience", subtitle: "Sify benchmarks, Radar & education", icon: <Briefcase size={15} />, run: () => onJumpId("experience") },
@@ -202,18 +203,32 @@ export function CommandPalette({
 export function ProjectModal({
   project,
   onClose,
+  onSelectProject,
 }: {
   project: ProjectItem | null
   onClose: () => void
+  onSelectProject?: (p: ProjectItem) => void
 }) {
+  const currentIdx = project ? PROJECTS.findIndex((p) => p.id === project.id) : -1
+  const prevProject = currentIdx >= 0 ? PROJECTS[(currentIdx - 1 + PROJECTS.length) % PROJECTS.length] : null
+  const nextProject = currentIdx >= 0 ? PROJECTS[(currentIdx + 1) % PROJECTS.length] : null
+
   React.useEffect(() => {
     if (!project) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose()
+      if (onSelectProject && e.key === "ArrowLeft" && prevProject) {
+        e.preventDefault()
+        onSelectProject(prevProject)
+      }
+      if (onSelectProject && e.key === "ArrowRight" && nextProject) {
+        e.preventDefault()
+        onSelectProject(nextProject)
+      }
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [onClose, project])
+  }, [nextProject, onClose, onSelectProject, prevProject, project])
 
   return (
     <AnimatePresence>
@@ -325,6 +340,28 @@ export function ProjectModal({
                   <ExternalLink size={14} />
                   Open Live Demo
                 </a>
+              )}
+              {onSelectProject && prevProject && nextProject && (
+                <div style={{ display: "inline-flex", gap: "8px", marginLeft: "auto" }}>
+                  <button
+                    type="button"
+                    className="pb-btn-ghost"
+                    onClick={() => onSelectProject(prevProject)}
+                    aria-label={`Previous project: ${prevProject.title}`}
+                  >
+                    <ArrowLeft size={14} />
+                    Prev
+                  </button>
+                  <button
+                    type="button"
+                    className="pb-btn-ghost"
+                    onClick={() => onSelectProject(nextProject)}
+                    aria-label={`Next project: ${nextProject.title}`}
+                  >
+                    Next
+                    <ArrowRight size={14} />
+                  </button>
+                </div>
               )}
             </div>
           </motion.div>

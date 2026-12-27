@@ -75,29 +75,38 @@ export function SpotlightCard({
   )
 }
 
-/** Smoothly counts from 0 up to the numeric prefix inside `value` (e.g., "44+", "85%", "6"). */
+/** Smoothly counts from 0 up to the numeric prefix inside `value` (e.g., "44+", "85%", "6"), and transitions smoothly on dynamic value toggles. */
 export function AnimatedCounter({ value }: { value: string }) {
   const ref = React.useRef<HTMLSpanElement | null>(null)
-  const inView = useInView(ref, { once: true, amount: 0.5 })
+  const inView = useInView(ref, { once: true, amount: "some" })
   const reduce = useReducedMotion()
   const match = value.match(/^(\d+)(.*)$/)
   const target = match ? Number(match[1]) : 0
   const suffix = match ? match[2] : ""
+  const initialTargetRef = React.useRef(target)
+  const hasChangedRef = React.useRef(false)
+  const currentRef = React.useRef(reduce ? target : 0)
   const [display, setDisplay] = React.useState(reduce ? target : 0)
 
   React.useEffect(() => {
-    if (!inView) return
+    if (target !== initialTargetRef.current) hasChangedRef.current = true
+    const isDynamicUpdate = hasChangedRef.current
+    if (!inView && !isDynamicUpdate) return
     if (reduce || !match) {
+      currentRef.current = target
       setDisplay(target)
       return
     }
+    const from = isDynamicUpdate ? currentRef.current : 0
     const start = performance.now()
-    const dur = 1100
+    const dur = isDynamicUpdate ? 420 : 950
     let raf = 0
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / dur)
       const eased = 1 - Math.pow(1 - t, 3)
-      setDisplay(Math.round(target * eased))
+      const next = Math.round(from + (target - from) * eased)
+      currentRef.current = next
+      setDisplay(next)
       if (t < 1) raf = requestAnimationFrame(step)
     }
     raf = requestAnimationFrame(step)

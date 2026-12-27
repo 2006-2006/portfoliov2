@@ -103,20 +103,6 @@ export function TechMatrix({
             Select any technology below to inspect where I&apos;ve applied it across production builds and internships.
           </p>
         </div>
-        <div className="pb-matrix-summary">
-          {["8 Domains", "44+ Tools", "1,100+ DSA"].map((txt, idx) => (
-            <motion.span
-              key={txt}
-              initial={{ opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.35, delay: idx * 0.06 }}
-              whileHover={{ y: -2, scale: 1.03 }}
-            >
-              {txt}
-            </motion.span>
-          ))}
-        </div>
       </motion.div>
 
       <AnimatePresence mode="wait">

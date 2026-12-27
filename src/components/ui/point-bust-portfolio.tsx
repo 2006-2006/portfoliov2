@@ -1855,7 +1855,13 @@ export default function PointBustPortfolio({
                 </div>
                 <div className="pb-cert-grid">
                   {PROFILE.certifications.map((cert) => (
-                    <div key={cert} className="pb-cert-tile">
+                    <a
+                      key={cert}
+                      href={PROFILE.certificationsUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="pb-cert-tile"
+                    >
                       <span className="pb-cert-ico">
                         <ShieldCheck size={14} />
                       </span>
@@ -1863,7 +1869,7 @@ export default function PointBustPortfolio({
                         <small>Microsoft Verified</small>
                         <span>{cert}</span>
                       </div>
-                    </div>
+                    </a>
                   ))}
                 </div>
                 <div className="pb-keys">
@@ -1874,7 +1880,7 @@ export default function PointBustPortfolio({
                     <FileText size={13} /> View Resume <Key k="↗" />
                   </a>
                   <button type="button" onClick={handleCopyEmail}>
-                    {copiedEmail ? <Check size={13} /> : <Copy size={13} />} {copiedEmail ? "Copied!" : "Copy Email"} <Key k="⌘" />
+                    {copiedEmail ? <Check size={13} /> : <Copy size={13} />} {copiedEmail ? "Copied!" : "Copy Email"}
                   </button>
                 </div>
               </div>
@@ -1972,21 +1978,13 @@ export default function PointBustPortfolio({
                             </span>
                             <div className="pb-sm-info">
                               <span className="pb-sm-title">{sk}</span>
-                              <span className="pb-sm-tier" style={{ color: meta.color }}>
-                                {activeCategory.label}
-                              </span>
                             </div>
                           </div>
                           {isSpan && (
                             <span className="pb-sm-span-tag">
-                              Core {activeCategory.label} Stack
+                              {activeCategory.label} Core
                             </span>
                           )}
-                          <span
-                            className="pb-sm-beacon"
-                            style={{ background: meta.color, boxShadow: `0 0 10px ${meta.color}`, animationDelay: `${i * 0.18}s` }}
-                            aria-hidden="true"
-                          />
                         </motion.div>
                       )
                     })}
@@ -2123,7 +2121,15 @@ export default function PointBustPortfolio({
                       </span>
                     </button>
 
-                    <h3>{proj.title}</h3>
+                    <h3>
+                      <button
+                        type="button"
+                        className="pb-proj-title-btn"
+                        onClick={() => setSelectedProject(proj)}
+                      >
+                        {proj.title}
+                      </button>
+                    </h3>
                     <p className="pb-proj-desc">{proj.summary}</p>
 
                     <ul className="pb-proj-feats">
@@ -2425,7 +2431,11 @@ export default function PointBustPortfolio({
         onCopyEmail={handleCopyEmail}
       />
 
-      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      <ProjectModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+        onSelectProject={setSelectedProject}
+      />
 
       <AnimatePresence>
         {belowStage && (
@@ -2676,7 +2686,10 @@ const CSS =
   ".pb-root[data-size=s] .pb-lab-cards-4{grid-template-columns:1fr}" +
   ".pb-trace-bar{width:100%;height:3px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}" +
   ".pb-trace-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pb-c1),var(--pb-c2),var(--pb-c3))}" +
-  ".pb-btn-inspect{margin-left:auto}" +
+  ".pb-btn-inspect{margin-left:0}" +
+  ".pb-proj-title-btn{font:inherit;color:inherit;text-align:left;cursor:pointer;transition:color .2s}" +
+  ".pb-proj-title-btn:hover{color:var(--pb-c1)}" +
+  "@media (hover:none),(pointer:coarse){.pb-menu-actions kbd{display:none}}" +
   /* Architecture flow blueprint */
   ".pb-arch-panel{padding:28px;border-radius:24px;margin-bottom:64px;background:linear-gradient(165deg,rgba(18,22,44,.92),rgba(7,9,19,.97));border:1px solid rgba(255,255,255,.14);box-shadow:0 28px 76px -24px rgba(0,0,0,.86),inset 0 1px 0 rgba(255,255,255,.14)}" +
   ".pb-arch-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}" +

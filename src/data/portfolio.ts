@@ -173,10 +173,10 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     id: "data-eng",
     label: "Data Eng",
     accent: "#22d3ee",
-    count: 9,
+    count: 8,
     proficiency: 86,
-    bars: [8, 7, 8, 7, 9, 8, 8, 7, 8],
-    skills: ["Data Pipelines", "Data Integration", "Data Transformation", "Data Validation", "Power BI", "Apache Superset", "Pandas", "NumPy", "DAX"],
+    bars: [8, 8, 8, 7, 9, 8, 7, 7],
+    skills: ["Data Pipelines", "ETL Pipelines", "Data Modeling", "Data Integration", "Data Transformation", "Data Validation", "Power Query", "Excel"],
   },
   {
     id: "automation",
