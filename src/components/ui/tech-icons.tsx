@@ -164,13 +164,42 @@ export function getTechMeta(name: string, accent?: string) {
   }
 }
 
-export function TechPill({ name, accent }: { name: string; accent?: string }) {
+export function TechPill({
+  name,
+  accent,
+  onClick,
+  title,
+}: {
+  name: string
+  accent?: string
+  onClick?: (name: string) => void
+  title?: string
+}) {
   const { color, icon } = getTechMeta(name, accent)
+  const borderColor = color.startsWith("var") ? "rgba(255,255,255,0.14)" : color + "38"
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className="pb-skill-pill pb-tech-pill pb-tech-btn"
+        style={{ borderColor }}
+        title={title ?? `Explore ${name} in Skill Ecosystem`}
+        onClick={(e) => {
+          e.stopPropagation()
+          onClick(name)
+        }}
+      >
+        <span className="pb-tech-ico" style={{ color }}>
+          {icon}
+        </span>
+        <span>{name}</span>
+      </button>
+    )
+  }
+
   return (
-    <span
-      className="pb-skill-pill pb-tech-pill"
-      style={{ borderColor: color.startsWith("var") ? "rgba(255,255,255,0.14)" : color + "38" }}
-    >
+    <span className="pb-skill-pill pb-tech-pill" style={{ borderColor }}>
       <span className="pb-tech-ico" style={{ color }}>
         {icon}
       </span>

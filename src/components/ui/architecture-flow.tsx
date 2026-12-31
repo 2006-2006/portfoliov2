@@ -12,7 +12,11 @@ function StageIcon({ id }: { id: string }) {
 }
 
 /** Animated 4-stage AI & Data Engineering architecture blueprint with flowing signal pulses. */
-export function ArchitectureFlow() {
+export function ArchitectureFlow({
+  onInspectSkill,
+}: {
+  onInspectSkill?: (skill: string) => void
+}) {
   const panelRef = React.useRef<HTMLDivElement | null>(null)
   const inView = useInView(panelRef, { amount: 0.08 })
   const [activeId, setActiveId] = React.useState(PIPELINE_STAGES[0].id)
@@ -66,12 +70,20 @@ export function ArchitectureFlow() {
           const active = activeId === stage.id
           return (
             <React.Fragment key={stage.id}>
-              <motion.button
-                type="button"
+              <motion.div
+                role="button"
+                tabIndex={0}
+                aria-pressed={active}
                 className={"pb-arch-node" + (active ? " pb-arch-on" : "")}
-                style={{ "--node-accent": stage.accent } as React.CSSProperties}
+                style={{ "--node-accent": stage.accent, cursor: "pointer" } as React.CSSProperties}
                 onClick={() => setActiveId(stage.id)}
                 onMouseEnter={() => setActiveId(stage.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault()
+                    setActiveId(stage.id)
+                  }
+                }}
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.05 }}
@@ -111,10 +123,10 @@ export function ArchitectureFlow() {
                 <p>{stage.subtitle}</p>
                 <div className="pb-skill-pills">
                   {stage.tools.map((t) => (
-                    <TechPill key={t} name={t} accent={stage.accent} />
+                    <TechPill key={t} name={t} accent={stage.accent} onClick={onInspectSkill} />
                   ))}
                 </div>
-              </motion.button>
+              </motion.div>
 
               {idx < PIPELINE_STAGES.length - 1 && (
                 <div className="pb-arch-link" aria-hidden="true">

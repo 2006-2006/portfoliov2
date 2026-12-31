@@ -605,7 +605,27 @@ export default function PointBustPortfolio({
   const [menu, setMenu] = React.useState(false)
   const [cmdOpen, setCmdOpen] = React.useState(false)
   const [selectedProject, setSelectedProject] = React.useState<ProjectItem | null>(null)
+  const [ecosystemSkill, setEcosystemSkill] = React.useState<string | null>("LangChain")
   const [copiedEmail, setCopiedEmail] = React.useState(false)
+  const [istTime, setIstTime] = React.useState(() =>
+    new Intl.DateTimeFormat("en-IN", {
+      timeZone: _timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    }).format(new Date()),
+  )
+
+  React.useEffect(() => {
+    const fmt = new Intl.DateTimeFormat("en-IN", {
+      timeZone: _timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    })
+    const id = window.setInterval(() => setIstTime(fmt.format(new Date())), 30000)
+    return () => window.clearInterval(id)
+  }, [_timeZone])
 
   const menuRef = React.useRef<HTMLDivElement | null>(null)
   const menuBtnRef = React.useRef<HTMLButtonElement | null>(null)
@@ -1340,6 +1360,14 @@ export default function PointBustPortfolio({
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
   }, [])
 
+  const handleInspectSkill = React.useCallback(
+    (skill: string) => {
+      setEcosystemSkill(skill)
+      scrollToId("ecosystem")
+    },
+    [scrollToId],
+  )
+
   const gotoStage = (u: number) => (e: React.MouseEvent) => {
     e.preventDefault()
     scrollToStagePos(u)
@@ -1478,6 +1506,16 @@ export default function PointBustPortfolio({
           </div>
 
           <div className="pb-nav-right">
+            <button
+              type="button"
+              className="pb-cmd-btn"
+              onClick={() => setCmdOpen(true)}
+              aria-label="Open quick command palette (Ctrl+K)"
+              title="Search projects, skills & links (⌘K)"
+            >
+              <Search size={13} />
+              <kbd>⌘K</kbd>
+            </button>
             <a className="pb-cta" href="#contact" onClick={gotoId("contact")}>
               <Send size={13} />
               <span>Contact Me</span>
@@ -1763,7 +1801,7 @@ export default function PointBustPortfolio({
               </button>
             </div>
 
-            <div className="pb-card pb-focus pb-c5" data-card data-dx="1.4" data-dy="-0.2">
+            <button type="button" className="pb-card pb-focus pb-c5 pb-toast-btn" data-card data-dx="1.4" data-dy="-0.2" onClick={gotoId("experience")} title="Jump to Sify ETL & SQL Telemetry Lab">
               <div className="pb-ch">
                 <span>ETL automated</span>
                 <em>+80%</em>
@@ -1773,9 +1811,9 @@ export default function PointBustPortfolio({
               </div>
               <div className="pb-axis">
                 <span>Airflow · Airbyte</span>
-                <span>-45% SQL</span>
+                <span>-45% SQL ↗</span>
               </div>
-            </div>
+            </button>
 
             <div className="pb-card pb-compose pb-c6" data-card data-dx="0" data-dy="1.2">
               <span className="pb-win-dots" aria-hidden="true">
@@ -2015,7 +2053,7 @@ export default function PointBustPortfolio({
       {/* Full-Width Spacious Sections Below the 3D Stage */}
       <section className="pb-section" id="projects">
         <div className="pb-wrap">
-          <ArchitectureFlow />
+          <ArchitectureFlow onInspectSkill={handleInspectSkill} />
 
           <motion.div
             className="pb-sec-head"
@@ -2143,7 +2181,7 @@ export default function PointBustPortfolio({
 
                     <div className="pb-skill-pills">
                       {proj.stack.map((tech) => (
-                        <TechPill key={tech} name={tech} accent={proj.accent} />
+                        <TechPill key={tech} name={tech} accent={proj.accent} onClick={handleInspectSkill} />
                       ))}
                     </div>
 
@@ -2176,13 +2214,17 @@ export default function PointBustPortfolio({
             </AnimatePresence>
           </div>
 
-          <TechMatrix onInspectProject={setSelectedProject} />
+          <TechMatrix
+            onInspectProject={setSelectedProject}
+            selectedSkill={ecosystemSkill}
+            onSelectSkill={setEcosystemSkill}
+          />
         </div>
       </section>
 
       <section className="pb-section pb-section-alt" id="experience">
         <div className="pb-wrap">
-          <EngineeringLab />
+          <EngineeringLab onInspectSkill={handleInspectSkill} />
 
           <motion.div
             className="pb-sec-head"
@@ -2282,7 +2324,7 @@ export default function PointBustPortfolio({
 
                 <div className="pb-skill-pills">
                   {item.tags.map((t) => (
-                    <TechPill key={t} name={t} accent={item.accent} />
+                    <TechPill key={t} name={t} accent={item.accent} onClick={handleInspectSkill} />
                   ))}
                 </div>
               </SpotlightCard>
@@ -2358,7 +2400,7 @@ export default function PointBustPortfolio({
                   <MapPin size={16} />
                   <div>
                     <small>Location &amp; Timezone</small>
-                    <span>{PROFILE.location} · IST (UTC+5:30)</span>
+                    <span>{PROFILE.location} · {istTime} IST (UTC+5:30)</span>
                   </div>
                 </motion.div>
                 <motion.div
@@ -2435,6 +2477,7 @@ export default function PointBustPortfolio({
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
         onSelectProject={setSelectedProject}
+        onInspectSkill={handleInspectSkill}
       />
 
       <AnimatePresence>
@@ -2613,6 +2656,19 @@ const CSS =
   ".pb-brand-btn[aria-expanded=true] .pb-brand-chev{transform:rotate(180deg);color:var(--pb-c1)}" +
   ".pb-nav-links{display:flex;align-items:center;gap:calc(2px * var(--pb-k));padding:calc(3px * var(--pb-k));border-radius:calc(12px * var(--pb-k));background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}" +
   ".pb-nav-right{display:flex;align-items:center;gap:calc(7px * var(--pb-k))}" +
+  ".pb-cmd-btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;height:calc(35px * var(--pb-k));padding:0 10px;border-radius:10px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);color:#d7daf0;font-size:12px;font-weight:500;transition:all .2s}" +
+  ".pb-cmd-btn:hover{background:rgba(255,255,255,.11);border-color:rgba(34,211,238,.42);color:#fff;transform:translateY(-1px)}" +
+  ".pb-cmd-btn kbd{padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.1);font-size:10px;color:var(--pb-c1)}" +
+  ".pb-tech-btn{cursor:pointer;transition:transform .18s,background .2s,border-color .2s,box-shadow .2s}" +
+  ".pb-tech-btn:hover{border-color:rgba(34,211,238,.52) !important;box-shadow:0 8px 18px -10px var(--pb-glow1)}" +
+  ".pb-topic-chips{display:flex;flex-wrap:wrap;gap:6px}" +
+  ".pb-topic-chip{padding:3px 9px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:11px;font-weight:500;color:#c7cce3;transition:all .18s}" +
+  ".pb-topic-chip:hover{background:rgba(255,255,255,.11);color:#fff}" +
+  ".pb-topic-chip.pb-tc-on{background:rgba(34,211,238,.16);border-color:rgba(34,211,238,.48);color:var(--pb-c1);font-weight:600}" +
+  ".pb-lab-delta{padding:9px 13px;border-radius:10px;border:1px solid;font-size:12px;font-weight:600;transition:all .25s}" +
+  ".pb-modal-kbd-hint{font-size:11px;color:var(--pb-mute);padding:0 4px}" +
+  "@media (max-width:640px){.pb-cmd-btn kbd,.pb-modal-kbd-hint{display:none}.pb-cmd-btn{padding:0 9px}}" +
+  "@media (hover:none),(pointer:coarse){.pb-cmd-btn kbd,.pb-modal-kbd-hint{display:none}}" +
   ".pb-top-fab{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:35;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:rgba(13,16,32,.94);border:1px solid rgba(255,255,255,.16);color:var(--pb-c1);box-shadow:0 14px 36px -10px rgba(0,0,0,.85);transition:transform .2s,border-color .2s}" +
   ".pb-top-fab:hover{transform:translateY(-3px);border-color:var(--pb-c1)}" +
   ".pb-copy-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 28px);transform:translateX(-50%);z-index:65;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;background:rgba(13,16,32,.95);border:1px solid rgba(52,211,153,.45);color:#e8faf2;font-size:13px;box-shadow:0 20px 50px -12px rgba(0,0,0,.85)}" +
@@ -3099,7 +3155,7 @@ const CSS =
   ".pb-msg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}" +
   ".pb-field{display:flex;flex-direction:column;gap:6px}" +
   ".pb-field label{font-size:12px;font-weight:500;color:#cbd0e4}" +
-  ".pb-field-row{display:flex;justify-content:space-between;align-items:center}" +
+  ".pb-field-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}" +
   ".pb-field-row small{font-size:11px;color:var(--pb-mute)}" +
   ".pb-input-wrap{display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:11px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);transition:border-color .2s,box-shadow .2s}" +
   ".pb-input-wrap:focus-within{border-color:var(--pb-c1);box-shadow:0 0 0 3px rgba(34,211,238,.12)}" +

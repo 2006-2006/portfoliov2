@@ -204,10 +204,12 @@ export function ProjectModal({
   project,
   onClose,
   onSelectProject,
+  onInspectSkill,
 }: {
   project: ProjectItem | null
   onClose: () => void
   onSelectProject?: (p: ProjectItem) => void
+  onInspectSkill?: (skill: string) => void
 }) {
   const currentIdx = project ? PROJECTS.findIndex((p) => p.id === project.id) : -1
   const prevProject = currentIdx >= 0 ? PROJECTS[(currentIdx - 1 + PROJECTS.length) % PROJECTS.length] : null
@@ -256,6 +258,9 @@ export function ProjectModal({
             <div className="pb-detail-head">
               <div>
                 <div className="pb-proj-cats" style={{ justifyContent: "flex-start", marginBottom: "10px" }}>
+                  <span className="pb-proj-num" style={{ color: project.accent }}>
+                    0{currentIdx + 1} / 0{PROJECTS.length}
+                  </span>
                   <span className="pb-badge" style={{ color: project.accent, borderColor: project.accent + "55", borderWidth: "1px", borderStyle: "solid" }}>
                     {project.metric}
                   </span>
@@ -322,7 +327,18 @@ export function ProjectModal({
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.24, delay: 0.16 + ti * 0.03 }}
                   >
-                    <TechPill name={tech} accent={project.accent} />
+                    <TechPill
+                      name={tech}
+                      accent={project.accent}
+                      onClick={
+                        onInspectSkill
+                          ? (skill) => {
+                              onClose()
+                              onInspectSkill(skill)
+                            }
+                          : undefined
+                      }
+                    />
                   </motion.div>
                 ))}
               </div>
@@ -342,7 +358,8 @@ export function ProjectModal({
                 </a>
               )}
               {onSelectProject && prevProject && nextProject && (
-                <div style={{ display: "inline-flex", gap: "8px", marginLeft: "auto" }}>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", marginLeft: "auto" }}>
+                  <span className="pb-modal-kbd-hint">← / → switch</span>
                   <button
                     type="button"
                     className="pb-btn-ghost"

@@ -515,7 +515,26 @@ export function ContactForm({
           </div>
 
           <div className="pb-field">
-            <label htmlFor="pb-msg-subject">Subject</label>
+            <div className="pb-field-row">
+              <label htmlFor="pb-msg-subject">Subject</label>
+              <div className="pb-topic-chips" aria-label="Quick topic presets">
+                {[
+                  "AI / ML Internship",
+                  "Data Engineering",
+                  "GenAI Collaboration",
+                ].map((topic) => (
+                  <button
+                    key={topic}
+                    type="button"
+                    disabled={status === "sending"}
+                    className={"pb-topic-chip" + (form.subject.trim() === topic ? " pb-tc-on" : "")}
+                    onClick={() => updateField("subject", topic)}
+                  >
+                    {topic}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className={"pb-input-wrap" + (errors.subject ? " pb-input-err" : "")}>
               <FileText size={14} />
               <input

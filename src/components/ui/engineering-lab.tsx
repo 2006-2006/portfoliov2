@@ -168,7 +168,11 @@ function CapabilityRadar() {
 }
 
 /** Interactive benchmark, multi-agent trace, and mastery radar telemetry lab. */
-export function EngineeringLab() {
+export function EngineeringLab({
+  onInspectSkill,
+}: {
+  onInspectSkill?: (skill: string) => void
+}) {
   const labRef = React.useRef<HTMLDivElement | null>(null)
   const inView = useInView(labRef, { amount: 0.08 })
   const [tab, setTab] = React.useState<LabTab>("etl")
@@ -315,6 +319,12 @@ export function EngineeringLab() {
                   )
                 })}
               </div>
+
+              <div className="pb-lab-delta" style={{ borderColor: optimized ? "rgba(34,211,238,0.3)" : "rgba(244,63,94,0.32)", background: optimized ? "rgba(34,211,238,0.07)" : "rgba(244,63,94,0.07)" }}>
+                <span style={{ color: optimized ? "#34d399" : "#fb7185" }}>
+                  {optimized ? "Net gain: ~10 hrs/wk reclaimed & 45% faster queries" : "Baseline: ~12 hrs/wk manual ETL & unindexed reports"}
+                </span>
+              </div>
             </div>
 
             <div className="pb-lab-col pb-lab-cards-4">
@@ -420,7 +430,7 @@ export function EngineeringLab() {
 
             <div className="pb-skill-pills">
               {["LangChain", "Python", "Node.js", "Random Forest", "Isolation Forest", "Explainable AI", "Supabase"].map((t) => (
-                <TechPill key={t} name={t} />
+                <TechPill key={t} name={t} onClick={onInspectSkill} />
               ))}
             </div>
           </motion.div>
@@ -482,8 +492,11 @@ export function EngineeringLab() {
                   </div>
                   <div className="pb-lab-cert-badges">
                     {PROFILE.certifications.map((c, idx) => (
-                      <motion.span
+                      <motion.a
                         key={c}
+                        href={PROFILE.certificationsUrl}
+                        target="_blank"
+                        rel="noreferrer"
                         className="pb-cert-mini"
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -492,7 +505,7 @@ export function EngineeringLab() {
                       >
                         <ShieldCheck size={13} />
                         {c}
-                      </motion.span>
+                      </motion.a>
                     ))}
                   </div>
                 </div>

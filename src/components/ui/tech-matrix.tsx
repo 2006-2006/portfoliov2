@@ -67,10 +67,16 @@ function matchesSkill(needle: string, haystack: string[], summary = ""): boolean
 /** Interactive 7-domain technology matrix linking skills to live projects and experience. */
 export function TechMatrix({
   onInspectProject,
+  selectedSkill: controlledSkill,
+  onSelectSkill,
 }: {
   onInspectProject: (p: ProjectItem) => void
+  selectedSkill?: string | null
+  onSelectSkill?: (skill: string | null) => void
 }) {
-  const [selectedSkill, setSelectedSkill] = React.useState<string | null>("LangChain")
+  const [internalSkill, setInternalSkill] = React.useState<string | null>("LangChain")
+  const selectedSkill = controlledSkill !== undefined ? controlledSkill : internalSkill
+  const setSelectedSkill = onSelectSkill ?? setInternalSkill
 
   const matchedProjects = React.useMemo(() => {
     if (!selectedSkill) return []
@@ -173,7 +179,9 @@ export function TechMatrix({
 
       <div className="pb-matrix-grid">
         {ECOSYSTEM_CATEGORIES.map((cat, idx) => {
-          const hasActiveSkill = !!selectedSkill && cat.skills.includes(selectedSkill)
+          const hasActiveSkill =
+            !!selectedSkill &&
+            cat.skills.some((s) => s.toLowerCase() === selectedSkill.toLowerCase())
           return (
           <SpotlightCard
             key={cat.id}
@@ -210,7 +218,7 @@ export function TechMatrix({
 
             <div className="pb-skill-pills">
               {cat.skills.map((sk) => {
-                const isSelected = selectedSkill === sk
+                const isSelected = !!selectedSkill && selectedSkill.toLowerCase() === sk.toLowerCase()
                 return (
                   <motion.button
                     key={sk}
